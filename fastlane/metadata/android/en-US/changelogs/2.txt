@@ -1,0 +1,1 @@
+F-Droid ready: Gradle project, store metadata, screenshots and icon.
