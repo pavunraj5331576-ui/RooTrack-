@@ -1,0 +1,22 @@
+Categories:
+  - Money
+License: MIT
+AuthorName: Pavunraj
+SourceCode: https://github.com/pavunraj5331576-ui/RooTrack-
+IssueTracker: https://github.com/pavunraj5331576-ui/RooTrack-/issues
+
+RepoType: git
+Repo: https://github.com/pavunraj5331576-ui/RooTrack-.git
+
+Builds:
+  - versionName: '1.0'
+    versionCode: 1
+    commit: V1.0
+    subdir: app
+    gradle:
+      - yes
+
+AutoUpdateMode: Version
+UpdateCheckMode: Tags
+CurrentVersion: '1.0'
+CurrentVersionCode: 1
