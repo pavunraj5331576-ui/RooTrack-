@@ -1,4 +1,4 @@
-<p align="center"><img src="file_000000009f2c821187c523b48821e55d.png" alt="RooTrack logo" width="180"></p>
+<p align="center"><img src="icon.png" alt="RooTrack logo" width="180"></p>
 
 # RooTrack
 
