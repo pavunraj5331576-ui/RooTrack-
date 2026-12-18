@@ -89,7 +89,7 @@ public class MainActivity extends Activity {
     // --------------------------------------------------------------- database
     static class Db extends SQLiteOpenHelper {
         Db(Context context) {
-            super(context, "expense_tracker.db", null, 1);
+            super(context, "expense_tracker.db", null, 2);
         }
 
         @Override
@@ -106,6 +106,9 @@ public class MainActivity extends Activity {
                     + "amount REAL NOT NULL,"
                     + "category_id INTEGER NOT NULL,"
                     + "notes TEXT NOT NULL DEFAULT '')");
+            db.execSQL("CREATE TABLE day_notes("
+                    + "day TEXT PRIMARY KEY,"
+                    + "note TEXT NOT NULL)");
             db.execSQL("CREATE TABLE category_keywords("
                     + "keyword TEXT PRIMARY KEY,"
                     + "category_id INTEGER NOT NULL)");
@@ -129,7 +132,10 @@ public class MainActivity extends Activity {
 
         @Override
         public void onUpgrade(SQLiteDatabase db, int oldVersion, int newVersion) {
-            // Version 1: nothing to migrate yet.
+            if (oldVersion < 2) {
+                db.execSQL("CREATE TABLE IF NOT EXISTS day_notes("
+                        + "day TEXT PRIMARY KEY, note TEXT NOT NULL)");
+            }
         }
     }
 
@@ -439,6 +445,14 @@ public class MainActivity extends Activity {
         }
         k.close();
 
+        dayNotes = new HashMap<>();
+        Cursor dn = db.query("day_notes", null, null, null, null, null, null);
+        while (dn.moveToNext()) {
+            dayNotes.put(dn.getString(dn.getColumnIndexOrThrow("day")),
+                    dn.getString(dn.getColumnIndexOrThrow("note")));
+        }
+        dn.close();
+
         SharedPreferences prefs = getSharedPreferences("settings", MODE_PRIVATE);
         overallBudget = prefs.getFloat("overall_budget", 0f);
         if (vaultUri != null) {
@@ -480,6 +494,7 @@ public class MainActivity extends Activity {
             db.delete("transactions", null, null);
             db.delete("categories", null, null);
             db.delete("category_keywords", null, null);
+            db.delete("day_notes", null, null);
             for (Category cat : categories) {
                 ContentValues v = new ContentValues();
                 v.put("id", cat.id);
@@ -503,6 +518,12 @@ public class MainActivity extends Activity {
                 v.put("keyword", entry.getKey());
                 v.put("category_id", entry.getValue());
                 db.insert("category_keywords", null, v);
+            }
+            for (Map.Entry<String, String> entry : dayNotes.entrySet()) {
+                ContentValues v = new ContentValues();
+                v.put("day", entry.getKey());
+                v.put("note", entry.getValue());
+                db.insert("day_notes", null, v);
             }
             db.setTransactionSuccessful();
         } finally {
