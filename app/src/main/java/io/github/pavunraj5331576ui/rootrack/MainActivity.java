@@ -113,11 +113,11 @@ public class MainActivity extends Activity {
                     + "keyword TEXT PRIMARY KEY,"
                     + "category_id INTEGER NOT NULL)");
             Object[][] seed = {
-                    {"Bus Fare", "🚌", 0xFF00897B, 1000.0},
-                    {"Food & Others", "🍔", 0xFFFB8C00, 3000.0},
-                    {"Petrol/Transport", "⛽", 0xFF3949AB, 2000.0},
-                    {"College/Academic", "🎓", 0xFF8E24AA, 1500.0},
-                    {"Clothing/Personal", "👕", 0xFFD81B60, 1000.0},
+                    {"Bus Fare", "🚌", 0xFF00897B, 0.0},
+                    {"Food & Others", "🍔", 0xFFFB8C00, 0.0},
+                    {"Petrol/Transport", "⛽", 0xFF3949AB, 0.0},
+                    {"College/Academic", "🎓", 0xFF8E24AA, 0.0},
+                    {"Clothing/Personal", "👕", 0xFFD81B60, 0.0},
                     {"Special/One-Time", "⭐", 0xFF43A047, 0.0},
             };
             for (Object[] row : seed) {
@@ -246,8 +246,7 @@ public class MainActivity extends Activity {
         uiStyle = prefs.getString("ui_style",
                 prefs.getBoolean("liquid_glass", true) ? "glass" : "classic");
         glass = "glass".equals(uiStyle);
-        budgetsEnabled = prefs.getBoolean("budgets_enabled",
-                prefs.getBoolean("storage_setup_done", false));
+        budgetsEnabled = prefs.getBoolean("budgets_enabled", false);
         appTypeface = Typeface.DEFAULT;
         appTypefaceBold = Typeface.DEFAULT_BOLD;
         String savedVault = prefs.getString("vault_uri", null);
@@ -734,9 +733,9 @@ public class MainActivity extends Activity {
             if (!isBackup && loadFromVaultFile(VAULT_BACKUP, true)) {
                 return true;
             }
-            if (content != null && !content.trim().isEmpty()) {
-                vaultFileCorrupt = true;
-            }
+            // Any read/parse failure: never overwrite the vault with
+            // stale in-memory data (permission revoked, folder moved).
+            vaultFileCorrupt = true;
             return false;
         }
     }
@@ -3826,6 +3825,10 @@ public class MainActivity extends Activity {
 
     // -------------------------------------------------------------------- CSV
     private String csvEscape(String field) {
+        // Stop Excel reading notes like "12 + 78" as formulas.
+        if (!field.isEmpty() && "=+-@".indexOf(field.charAt(0)) >= 0) {
+            field = "'" + field;
+        }
         if (field.contains(",") || field.contains("\"") || field.contains("\n")) {
             return "\"" + field.replace("\"", "\"\"") + "\"";
         }

@@ -63,6 +63,19 @@ public class ReminderReceiver extends BroadcastReceiver {
         android.app.AlarmManager am = (android.app.AlarmManager)
                 context.getSystemService(Context.ALARM_SERVICE);
         if (am == null) return;
+        // Cancel every previous slot first so removed times
+        // never leave a ghost alarm firing.
+        for (int slot = 0; slot < 12; slot++) {
+            Intent old = new Intent(context, ReminderReceiver.class);
+            PendingIntent pending = PendingIntent.getBroadcast(
+                    context, 1000 + slot, old,
+                    PendingIntent.FLAG_NO_CREATE
+                            | PendingIntent.FLAG_IMMUTABLE);
+            if (pending != null) {
+                am.cancel(pending);
+                pending.cancel();
+            }
+        }
         int index = 0;
         for (String time : reminderTimes(context)) {
             String[] parts = time.split(":");
