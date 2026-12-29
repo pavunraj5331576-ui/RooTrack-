@@ -1,0 +1,8 @@
+{
+  "versionName": "2.26",
+  "versionCode": 33,
+  "apkUrl": "https://github.com/pavunraj5331576-ui/RooTrack-/releases/download/v2.26/RooTrack-2.26.apk",
+  "sha256": "5cefebb174af1cec5359694722d53af9bd89d2eae8915ab29b933eff4077fec1",
+  "sizeBytes": 185153,
+  "notes": "In-app updates (GitHub build): Settings > Check for updates. Internet is used only for update check/download. Expenses stay on your phone in your vault folder. Note: v2.26 starts permanent signing, so installing it over v2.25 or older needs one uninstall + reinstall; your vault folder is untouched - choose Restore existing and pick the same folder."
+}
