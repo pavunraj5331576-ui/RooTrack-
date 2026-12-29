@@ -1,8 +1,1 @@
-{
-  "versionName": "2.26",
-  "versionCode": 33,
-  "apkUrl": "https://github.com/pavunraj5331576-ui/RooTrack-/releases/download/v2.26/RooTrack-2.26.apk",
-  "sha256": "5cefebb174af1cec5359694722d53af9bd89d2eae8915ab29b933eff4077fec1",
-  "sizeBytes": 185153,
-  "notes": "In-app updates (GitHub build): Settings > Check for updates. Internet is used only for update check/download. Expenses stay on your phone in your vault folder. Note: v2.26 starts permanent signing, so installing it over v2.25 or older needs one uninstall + reinstall; your vault folder is untouched - choose Restore existing and pick the same folder."
-}
+{"versionName":"2.27","versionCode":34,"apkUrl":"https://github.com/pavunraj5331576-ui/RooTrack-/releases/download/v2.27/RooTrack-2.27.apk","sha256":"6e1fde6eb7e4ffbe26571bbe15d1151a69b036bfdca1682772b462ae0e1d905a","sizeBytes":185153,"notes":"Creator-owned package name, in-app updates included. Internet only for update check/download; expenses stay in your vault folder. One uninstall + reinstall over v2.25 or older; Restore existing same vault folder. If Play Protect warns, tap More details > Install anyway for official release APK."}
