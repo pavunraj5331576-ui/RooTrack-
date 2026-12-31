@@ -10,10 +10,22 @@ android {
         applicationId "io.github.pavunraj5331576ui.rootrack"
         minSdk 29
         targetSdk 35
-        versionCode 2
-        versionName "1.1"
+        versionCode 36
+        versionName "2.29"
     }
 
+    flavorDimensions "distribution"
+    productFlavors {
+        github {
+            dimension "distribution"
+            // Self-updater + INTERNET (updates only). See src/github.
+        }
+        fdroid {
+            dimension "distribution"
+            // No updater, no INTERNET. F-Droid delivers updates.
+            // Build: ./gradlew assembleFdroidRelease
+        }
+    }
     buildTypes {
         release {
             minifyEnabled false

@@ -1,1 +1,8 @@
-{"versionName":"2.28","versionCode":35,"apkUrl":"https://github.com/pavunraj5331576-ui/RooTrack-/releases/download/v2.28/RooTrack-2.28.apk","sha256":"8b2192ff889c9416f4926693d4734f0765d5169193ff65ff317674acf2dc12ed","sizeBytes":201537,"notes":"Logo black corners fixed. New ரூ opening animation with chart rise and gold coins. Update inside the app."}
+{
+  "versionName": "2.29",
+  "versionCode": 36,
+  "apkUrl": "https://github.com/pavunraj5331576-ui/RooTrack-/releases/download/v2.29/RooTrack-2.29.apk",
+  "sha256": "4aade510fa61abaeee6454cd5751b92e88a95e6b1f46eab9d16d8bcaf908a0d8",
+  "sizeBytes": 201537,
+  "notes": "Data-loss protection fix: day notes are mirrored to the app database on every save, and RooTrack will never overwrite a vault folder it could not read or replace your good backup with damaged data. Expenses and vault untouched."
+}
