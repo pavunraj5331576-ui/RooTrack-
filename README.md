@@ -20,6 +20,10 @@ Free. Open source. Built with care.
 
 — Pavunraj, Creator of RooTrack
 
+## Creator and maintainer
+
+I am the creator and primary maintainer of RooTrack, an MIT-licensed, offline-first Android expense tracker. It prioritizes user privacy, local data ownership, and reliable expense management without accounts, cloud dependency, ads, or tracking. I actively develop the application, maintain releases, fix reported issues, and improve data integrity and build reliability. I aim to make private, accessible expense tracking available through open-source software.
+
 ## Features
 
 - Add daily expenses in seconds — even `12+78+12` in one entry
