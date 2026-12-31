@@ -477,11 +477,13 @@ public class MainActivity extends Activity {
      * Every mutation goes through here so the two never drift apart.
      */
     private void persist() {
+        // Always mirror to the internal DB first (day notes included),
+        // so SQLite is never a stale copy if the vault folder later
+        // becomes unreadable. Then write the vault folder.
+        persistToInternal();
         if (vaultUri != null) {
             writeToVault();
-            return;
         }
-        persistToInternal();
     }
 
     /** Writes current data into the internal DB (also used as a safe
@@ -547,29 +549,31 @@ public class MainActivity extends Activity {
     private static final String VAULT_BACKUP = "expense_tracker_data.backup.json";
     private static final String VAULT_CSV = "expenses.csv";
 
-    /** Finds a file by name inside the vault folder, or null. */
-    private Uri findVaultFile(String name) {
+    /** Finds a file by name inside the vault folder, or null if it is
+     *  truly not there. Throws if the folder cannot be read at all
+     *  (permission revoked, folder moved), so callers never mistake
+     *  "unreadable" for "no file yet" and overwrite the vault. */
+    private Uri findVaultFile(String name) throws Exception {
+        String treeId = DocumentsContract.getTreeDocumentId(vaultUri);
+        Uri childrenUri = DocumentsContract
+                .buildChildDocumentsUriUsingTree(vaultUri, treeId);
+        Cursor cursor = getContentResolver().query(childrenUri,
+                new String[]{DocumentsContract.Document.COLUMN_DOCUMENT_ID,
+                        DocumentsContract.Document.COLUMN_DISPLAY_NAME},
+                null, null, null);
+        if (cursor == null) {
+            throw new IllegalStateException("Cannot read vault folder");
+        }
         try {
-            String treeId = DocumentsContract.getTreeDocumentId(vaultUri);
-            Uri childrenUri = DocumentsContract
-                    .buildChildDocumentsUriUsingTree(vaultUri, treeId);
-            Cursor cursor = getContentResolver().query(childrenUri,
-                    new String[]{DocumentsContract.Document.COLUMN_DOCUMENT_ID,
-                            DocumentsContract.Document.COLUMN_DISPLAY_NAME},
-                    null, null, null);
-            if (cursor == null) return null;
-            Uri found = null;
             while (cursor.moveToNext()) {
                 if (name.equals(cursor.getString(1))) {
-                    found = DocumentsContract.buildDocumentUriUsingTree(
+                    return DocumentsContract.buildDocumentUriUsingTree(
                             vaultUri, cursor.getString(0));
-                    break;
                 }
             }
-            cursor.close();
-            return found;
-        } catch (Exception e) {
             return null;
+        } finally {
+            cursor.close();
         }
     }
 
@@ -594,7 +598,9 @@ public class MainActivity extends Activity {
     private String readVaultFile(String name) throws Exception {
         Uri uri = findVaultFile(name);
         if (uri == null) return null;
-        try (InputStream in = getContentResolver().openInputStream(uri);
+        InputStream raw = getContentResolver().openInputStream(uri);
+        if (raw == null) throw new IllegalStateException("Cannot read " + name);
+        try (InputStream in = raw;
              BufferedReader reader = new BufferedReader(
                      new InputStreamReader(in, StandardCharsets.UTF_8))) {
             StringBuilder content = new StringBuilder();
@@ -608,6 +614,18 @@ public class MainActivity extends Activity {
 
     /** Writes JSON (the real data) + CSV (human-readable mirror) to the vault. */
     private void writeToVault() {
+        if (vaultFileCorrupt) {
+            // The vault file could not be read (permission revoked,
+            // folder moved, file damaged). Never overwrite it with
+            // in-memory data: the change is already mirrored in the
+            // internal DB by persist(), and picking the folder again
+            // in Settings reloads/repairs the vault.
+            Toast.makeText(this, "Vault folder could not be read, so "
+                    + "RooTrack did not overwrite it. Your change is "
+                    + "saved in the app. Check the folder in Settings.",
+                    Toast.LENGTH_LONG).show();
+            return;
+        }
         try {
             JSONObject root = new JSONObject();
             root.put("version", 1);
@@ -648,14 +666,26 @@ public class MainActivity extends Activity {
             // Keep the previous complete copy as a backup first, so a
             // save interrupted halfway can never destroy the only data.
             String previous = readVaultFile(VAULT_JSON);
-            if (previous != null && !previous.trim().isEmpty()) {
+            if (previous != null && isValidVaultJson(previous)) {
                 writeVaultFile(VAULT_BACKUP, "application/json", previous);
             }
+            // An unreadable/damaged previous file never replaces the
+            // last good backup.
             writeVaultFile(VAULT_JSON, "application/json", root.toString(2));
             writeVaultFile(VAULT_CSV, "text/csv", buildCsv());
         } catch (Exception e) {
             Toast.makeText(this, "Could not save to vault folder: "
                     + e.getMessage(), Toast.LENGTH_LONG).show();
+        }
+    }
+
+    private boolean isValidVaultJson(String content) {
+        try {
+            if (content == null || content.trim().isEmpty()) return false;
+            JSONArray cats = new JSONObject(content).optJSONArray("categories");
+            return cats != null && cats.length() > 0;
+        } catch (Exception e) {
+            return false;
         }
     }
 
@@ -668,7 +698,16 @@ public class MainActivity extends Activity {
         String content = null;
         try {
             content = readVaultFile(fileName);
-            if (content == null || content.trim().isEmpty()) return false;
+            if (content == null) return false; // truly no file yet
+            if (content.trim().isEmpty()) {
+                // File exists but is empty (interrupted write): fall
+                // back to the backup instead of overwriting blindly.
+                if (!isBackup && loadFromVaultFile(VAULT_BACKUP, true)) {
+                    return true;
+                }
+                vaultFileCorrupt = true;
+                return false;
+            }
             JSONObject root = new JSONObject(content);
             overallBudget = root.optDouble("overall_budget", 0);
             List<Category> loadedCats = new ArrayList<>();
