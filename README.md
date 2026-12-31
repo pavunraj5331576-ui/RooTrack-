@@ -40,7 +40,7 @@ I am the creator and primary maintainer of RooTrack, an MIT-licensed, offline-fi
 
 ## Privacy
 
-RooTrack works fully offline. There is no account, no server, and no tracking. All data is stored locally on your device in a folder you choose.
+Your expenses work fully offline. There is no account and no tracking. All data is stored locally on your device in a folder you choose. The GitHub build uses internet only to check for and download app updates (Settings > App updates, can be turned off); the F-Droid build has no internet permission at all.
 
 ## License
 
